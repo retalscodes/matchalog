@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Matchalog</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+:root {
+  --deep:      #2d4a2e;
+  --mid:       #4a7c59;
+  --light:     #8ab89a;
+  --pale:      #c8dfc9;
+  --mist:      #eef5ee;
+  --cream:     #faf8f3;
+  --warm:      #f5f2eb;
+  --bark:      #8b7355;
+  --gold:      #c9a96e;
+  --header-bg: #2d4a2e;
+  --shadow:    rgba(45,74,46,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--deep); min-height: 100vh; transition: background 1.2s ease; }
+
+/* ── HEADER ── */
+header { background: var(--header-bg); padding: 1.6rem 2rem 1.3rem; text-align: center; position: relative; overflow: hidden; transition: background 1.2s ease; }
+header::before { content:''; position:absolute; inset:0; background: radial-gradient(ellipse at 20% 50%, rgba(255,255,255,0.05) 0%, transparent 60%), radial-gradient(ellipse at 80% 30%, rgba(201,169,110,0.07) 0%, transparent 50%); }
+.header-inner { position:relative; z-index:1; }
+.logo-mark { font-size:1.8rem; margin-bottom:0.15rem; }
+header h1 { font-family:'Playfair Display',serif; font-size:2rem; color:var(--cream); letter-spacing:0.02em; }
+header .tagline { color:rgba(255,255,255,0.5); font-size:0.82rem; font-weight:300; margin-top:0.15rem; letter-spacing:0.05em; }
+.header-badges { display:flex; justify-content:center; gap:0.55rem; margin-top:0.65rem; flex-wrap:wrap; }
+.badge { display:inline-flex; align-items:center; gap:0.3rem; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.13); color:rgba(255,255,255,0.65); font-size:0.72rem; padding:0.2rem 0.65rem; border-radius:20px; letter-spacing:0.04em; }
+.live-dot { width:6px; height:6px; border-radius:50%; background:#7dd87d; animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:.5;transform:scale(.75);} }
+.presence-strip { display:flex; justify-content:center; align-items:center; gap:0.75rem; margin-top:1rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.1); }
+.presence-label { font-size:0.7rem; color:rgba(255,255,255,0.4); letter-spacing:0.08em; text-transform:uppercase; }
+.presence-bubbles { display:flex; gap:0.45rem; align-items:center; }
+.presence-bubble { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:0.78rem; font-weight:600; color:white; border:2px solid rgba(255,255,255,0.25); position:relative; cursor:default; transition:transform 0.15s; }
+.presence-bubble:hover { transform:scale(1.12); z-index:2; }
+.ptooltip { position:absolute; bottom:calc(100% + 8px); left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.75); color:white; font-size:0.68rem; white-space:nowrap; padding:0.25rem 0.6rem; border-radius:8px; pointer-events:none; opacity:0; transition:opacity 0.15s; }
+.presence-bubble:hover .ptooltip { opacity:1; }
+.ptooltip::after { content:''; position:absolute; top:100%; left:50%; transform:translateX(-50%); border:4px solid transparent; border-top-color:rgba(0,0,0,0.75); }
+
+/* ── LAYOUT ── */
+main { max-width:980px; margin:0 auto; padding:1.75rem 1.5rem; display:grid; grid-template-columns:1fr 1.7fr; gap:1.75rem; align-items:start; }
+.card { background:white; border-radius:20px; padding:1.5rem; box-shadow:0 2px 20px var(--shadow),0 1px 4px rgba(0,0,0,0.03); border:1px solid rgba(138,184,154,0.18); }
+.card-title { font-family:'Playfair Display',serif; font-size:1.05rem; color:var(--deep); margin-bottom:1.1rem; }
+
+/* ── FORM ── */
+.form-group { margin-bottom:0.88rem; }
+label { display:block; font-size:0.73rem; font-weight:500; color:var(--mid); letter-spacing:0.07em; text-transform:uppercase; margin-bottom:0.3rem; }
+input, textarea { width:100%; padding:0.58rem 0.82rem; border:1.5px solid var(--pale); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.87rem; color:var(--deep); background:var(--mist); transition:border-color 0.2s,box-shadow 0.2s; outline:none; }
+input:focus, textarea:focus { border-color:var(--mid); box-shadow:0 0 0 3px rgba(74,124,89,0.1); }
+input::placeholder, textarea::placeholder { color:var(--light); }
+.star-row { display:flex; gap:0.28rem; margin-top:0.08rem; }
+.star { font-size:1.35rem; cursor:pointer; transition:transform 0.15s; filter:grayscale(1) opacity(.3); user-select:none; }
+.star.active { filter:none; transform:scale(1.08); }
+.star:hover { transform:scale(1.18); }
+.price-row { display:flex; gap:0.32rem; margin-top:0.08rem; }
+.price-btn { flex:1; padding:0.38rem 0; border:1.5px solid var(--pale); border-radius:8px; background:var(--mist); color:var(--mid); font-family:'DM Sans',sans-serif; font-size:0.8rem; font-weight:500; cursor:pointer; transition:all 0.15s; }
+.price-btn:hover { border-color:var(--mid); }
+.price-btn.active { background:var(--deep); border-color:var(--deep); color:var(--cream); }
+.tag-row { display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.08rem; }
+.tag-chip { padding:0.25rem 0.6rem; border-radius:20px; font-size:0.74rem; font-weight:500; cursor:pointer; border:1.5px solid transparent; transition:all 0.15s; user-select:none; }
+.tag-chip.selected { border-color:currentColor; font-weight:600; }
+.color-row { display:flex; gap:0.4rem; flex-wrap:wrap; margin-top:0.08rem; }
+.color-dot { width:23px; height:23px; border-radius:50%; cursor:pointer; border:2px solid transparent; transition:border-color 0.15s,transform 0.15s; }
+.color-dot.selected { border-color:var(--deep); transform:scale(1.18); }
+.btn-add { width:100%; padding:0.75rem; background:var(--deep); color:var(--cream); border:none; border-radius:12px; font-family:'DM Sans',sans-serif; font-size:0.92rem; font-weight:500; cursor:pointer; margin-top:0.35rem; transition:background 0.2s,transform 0.1s; letter-spacing:0.02em; }
+.btn-add:hover { background:var(--mid); }
+.btn-add:active { transform:scale(0.98); }
+.btn-add:disabled { opacity:0.6; cursor:not-allowed; }
+
+/* ── CUP OF THE WEEK ── */
+.cotw { background:linear-gradient(135deg,var(--deep) 0%,var(--mid) 100%); border-radius:18px; padding:1.15rem 1.35rem; color:var(--cream); margin-bottom:1.1rem; position:relative; overflow:hidden; }
+.cotw::before { content:''; position:absolute; top:-20px; right:-20px; width:90px; height:90px; border-radius:50%; background:rgba(255,255,255,0.06); }
+.cotw-label { font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; opacity:.65; margin-bottom:0.3rem; }
+.cotw-name { font-family:'Playfair Display',serif; font-size:1.1rem; font-weight:600; }
+.cotw-meta { font-size:0.78rem; opacity:.7; margin-top:0.18rem; display:flex; gap:0.55rem; align-items:center; flex-wrap:wrap; }
+
+/* ── STATS ── */
+.stats-strip { display:flex; gap:0.6rem; margin-bottom:1.1rem; }
+.stat-pill { flex:1; background:white; border-radius:14px; padding:0.8rem 0.4rem; text-align:center; box-shadow:0 2px 12px var(--shadow); border:1px solid rgba(138,184,154,0.14); }
+.stat-num { font-family:'Playfair Display',serif; font-size:1.4rem; color:var(--deep); line-height:1; }
+.stat-label { font-size:0.65rem; color:var(--light); text-transform:uppercase; letter-spacing:0.07em; margin-top:0.15rem; }
+
+/* ── STREAKS ── */
+.streak-row { display:flex; gap:0.45rem; flex-wrap:wrap; margin-bottom:1.1rem; }
+.streak-pill { display:flex; align-items:center; gap:0.3rem; background:white; border-radius:20px; padding:0.32rem 0.7rem; font-size:0.76rem; box-shadow:0 1px 8px var(--shadow); border:1px solid rgba(138,184,154,0.14); }
+.streak-name { font-weight:500; color:var(--deep); }
+.streak-count { font-size:0.7rem; color:var(--bark); background:var(--mist); padding:0.08rem 0.38rem; border-radius:10px; font-weight:600; }
+
+/* ── LIST ── */
+.list-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:0.9rem; }
+.sort-tabs { display:flex; gap:0.18rem; background:var(--mist); padding:3px; border-radius:8px; }
+.sort-tab { padding:0.26rem 0.62rem; font-size:0.73rem; border:none; background:transparent; color:var(--mid); border-radius:5px; cursor:pointer; font-family:'DM Sans',sans-serif; transition:background 0.15s,color 0.15s; }
+.sort-tab.active { background:white; color:var(--deep); font-weight:500; box-shadow:0 1px 4px var(--shadow); }
+.tag-filter { display:flex; gap:0.28rem; flex-wrap:wrap; margin-bottom:0.9rem; }
+.filter-chip { padding:0.2rem 0.52rem; border-radius:20px; font-size:0.7rem; font-weight:500; cursor:pointer; border:1.5px solid transparent; transition:all 0.15s; opacity:0.48; user-select:none; }
+.filter-chip.active { opacity:1; border-color:currentColor; }
+.tin-list { display:flex; flex-direction:column; gap:0.6rem; }
+
+/* ── ENTRY ── */
+.tin-entry { padding:0.88rem 1rem; background:var(--warm); border-radius:14px; border:1px solid rgba(138,184,154,0.12); transition:transform 0.15s,box-shadow 0.15s; animation:slideIn 0.3s ease; }
+.tin-entry:hover { transform:translateY(-1px); box-shadow:0 4px 16px var(--shadow); }
+@keyframes slideIn { from{opacity:0;transform:translateY(-6px);} to{opacity:1;transform:translateY(0);} }
+.entry-top { display:grid; grid-template-columns:auto 1fr auto; align-items:start; gap:0.82rem; }
+.tin-badge { width:34px; height:34px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:0.95rem; flex-shrink:0; margin-top:1px; }
+.tin-info { min-width:0; }
+.tin-name { font-family:'Playfair Display',serif; font-size:0.96rem; color:var(--deep); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tin-meta { font-size:0.71rem; color:var(--bark); margin-top:0.18rem; display:flex; align-items:center; gap:0.38rem; flex-wrap:wrap; }
+.friend-tag { background:var(--pale); color:var(--deep); padding:0.07rem 0.38rem; border-radius:20px; font-size:0.67rem; font-weight:500; }
+.price-tag { font-size:0.67rem; font-weight:600; color:var(--bark); background:#f5efe8; border-radius:5px; padding:0.07rem 0.3rem; }
+.area-tag { font-size:0.67rem; color:var(--light); }
+.visit-tag { font-size:0.67rem; font-weight:500; padding:0.07rem 0.32rem; border-radius:5px; }
+.visit-tag.up   { background:#e8f5ec; color:#2d6b3a; }
+.visit-tag.down { background:#faeae8; color:#8b3020; }
+.visit-tag.same { background:#f0f0f0; color:#666; }
+.visit-tag.first { background:#f5f0ff; color:#6040a0; }
+.entry-tags { display:flex; gap:0.28rem; flex-wrap:wrap; margin-top:0.28rem; }
+.entry-tag { font-size:0.64rem; padding:0.09rem 0.35rem; border-radius:10px; font-weight:500; }
+.notes-preview { font-size:0.7rem; color:var(--bark); margin-top:0.28rem; font-style:italic; opacity:0.8; }
+.tin-right { text-align:right; flex-shrink:0; }
+.tin-stars { font-size:0.8rem; }
+.tin-date  { font-size:0.66rem; color:var(--light); margin-top:0.13rem; }
+.entry-badge { font-size:0.63rem; font-weight:600; margin-top:0.18rem; letter-spacing:0.02em; }
+.best-value-badge { color:var(--gold); }
+.top-pick-badge   { color:#9a70c0; }
+
+/* ── REACTIONS ── */
+.reactions-row { display:flex; align-items:center; gap:0.35rem; margin-top:0.55rem; padding-top:0.55rem; border-top:1px solid rgba(138,184,154,0.12); }
+.react-btn { display:inline-flex; align-items:center; gap:0.22rem; padding:0.22rem 0.55rem; border-radius:20px; border:1.5px solid rgba(138,184,154,0.2); background:transparent; cursor:pointer; font-size:0.82rem; font-family:'DM Sans',sans-serif; color:var(--bark); transition:all 0.15s; }
+.react-btn:hover { border-color:var(--light); background:var(--mist); transform:scale(1.08); }
+.react-btn.reacted { background:var(--mist); border-color:var(--mid); }
+.react-count { font-size:0.72rem; font-weight:500; color:var(--mid); }
+
+/* ── WISHLIST ── */
+.wishlist-card { margin-top:1.1rem; }
+.ghost-list { display:flex; flex-direction:column; gap:0.55rem; margin-top:0.9rem; }
+.ghost-entry { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:0.75rem; padding:0.75rem 1rem; border-radius:14px; border:1.5px dashed rgba(138,184,154,0.35); background:rgba(238,245,238,0.5); opacity:0.82; transition:opacity 0.2s; animation:slideIn 0.3s ease; }
+.ghost-entry:hover { opacity:1; }
+.ghost-icon { width:32px; height:32px; border-radius:10px; background:rgba(138,184,154,0.15); display:flex; align-items:center; justify-content:center; font-size:0.9rem; color:var(--light); flex-shrink:0; }
+.ghost-info { min-width:0; }
+.ghost-name { font-family:'Playfair Display',serif; font-size:0.92rem; color:var(--mid); }
+.ghost-meta { font-size:0.7rem; color:var(--light); margin-top:0.15rem; display:flex; gap:0.4rem; align-items:center; }
+.ghost-who { background:rgba(138,184,154,0.2); color:var(--mid); padding:0.06rem 0.35rem; border-radius:20px; font-size:0.66rem; font-weight:500; }
+.btn-tried { padding:0.32rem 0.75rem; border-radius:20px; border:1.5px solid var(--light); background:transparent; color:var(--mid); font-family:'DM Sans',sans-serif; font-size:0.74rem; font-weight:500; cursor:pointer; white-space:nowrap; transition:all 0.15s; flex-shrink:0; }
+.btn-tried:hover { background:var(--deep); border-color:var(--deep); color:white; }
+.wishlist-form { margin-top:1rem; padding-top:1rem; border-top:1px solid var(--mist); }
+.wishlist-form-row { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.5rem; }
+.btn-wish { width:100%; padding:0.6rem; background:transparent; color:var(--mid); border:1.5px solid var(--pale); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.86rem; font-weight:500; cursor:pointer; transition:all 0.15s; }
+.btn-wish:hover { background:var(--mist); border-color:var(--mid); }
+
+/* ── MISC ── */
+.empty { text-align:center; padding:1.75rem 1rem; color:var(--light); font-size:0.86rem; }
+.empty .big { font-size:1.8rem; margin-bottom:0.4rem; }
+.toast { position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%) translateY(8px); background:var(--deep); color:var(--cream); padding:0.52rem 1.15rem; border-radius:30px; font-size:0.81rem; opacity:0; transition:opacity 0.3s,transform 0.3s; pointer-events:none; white-space:nowrap; z-index:100; }
+.toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+@media (max-width:640px) { main{grid-template-columns:1fr;} .stats-strip{flex-wrap:wrap;} .wishlist-form-row{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo-mark">🍵</div>
+    <h1>Matchalog</h1>
+    <p class="tagline">a shared matcha cup journal, for friends</p>
+    <div class="header-badges">
+      <div class="badge"><span class="live-dot"></span> live</div>
+      <div class="badge" id="seasonBadge"></div>
+    </div>
+    <div class="presence-strip">
+      <span class="presence-label">sipping this week</span>
+      <div class="presence-bubbles" id="presenceBubbles"></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: form -->
+  <div>
+    <div class="card">
+      <div class="card-title">🌿 Log a Cup</div>
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" id="friendName" placeholder="e.g. Retal" />
+      </div>
+      <div class="form-group">
+        <label>Drink Name</label>
+        <input type="text" id="matchaName" placeholder="e.g. Ceremonial Matcha Latte" />
+      </div>
+      <div class="form-group">
+        <label>Cafe Name</label>
+        <input type="text" id="matchaCafe" placeholder="e.g. % Arabica" />
+      </div>
+      <div class="form-group">
+        <label>Neighborhood / Area <span style="color:var(--light);font-size:0.67rem">(optional)</span></label>
+        <input type="text" id="matchaArea" placeholder="e.g. Downtown" />
+      </div>
+      <div class="form-group">
+        <label>Price Range</label>
+        <div class="price-row" id="priceRow">
+          <button class="price-btn" data-v="$">$</button>
+          <button class="price-btn" data-v="$$">$$</button>
+          <button class="price-btn" data-v="$$$">$$$</button>
+          <button class="price-btn" data-v="$$$$">$$$$</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Rating</label>
+        <div class="star-row" id="starRow">
+          <span class="star" data-v="1">🍵</span>
+          <span class="star" data-v="2">🍵</span>
+          <span class="star" data-v="3">🍵</span>
+          <span class="star" data-v="4">🍵</span>
+          <span class="star" data-v="5">🍵</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Taste Profile</label>
+        <div class="tag-row" id="tagRow"></div>
+      </div>
+      <div class="form-group">
+        <label>Cup Color</label>
+        <div class="color-row" id="colorRow">
+          <div class="color-dot selected" data-color="#4a7c59" style="background:#4a7c59"></div>
+          <div class="color-dot" data-color="#8ab89a" style="background:#8ab89a"></div>
+          <div class="color-dot" data-color="#c9a96e" style="background:#c9a96e"></div>
+          <div class="color-dot" data-color="#8b7355" style="background:#8b7355"></div>
+          <div class="color-dot" data-color="#b5c7a3" style="background:#b5c7a3"></div>
+          <div class="color-dot" data-color="#e8c5b0" style="background:#e8c5b0"></div>
+          <div class="color-dot" data-color="#c4b5d4" style="background:#c4b5d4"></div>
+          <div class="color-dot" data-color="#2d4a2e" style="background:#2d4a2e"></div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Notes <span style="color:var(--light);font-size:0.67rem">(optional)</span></label>
+        <textarea id="matchaNotes" rows="2" placeholder="Creamy, grassy finish…" style="resize:none"></textarea>
+      </div>
+      <button class="btn-add" id="submitBtn" onclick="addCup()">Add to the Log ✦</button>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div>
+    <div id="cotwSection"></div>
+    <div class="stats-strip">
+      <div class="stat-pill"><div class="stat-num" id="statTotal">—</div><div class="stat-label">Cups</div></div>
+      <div class="stat-pill"><div class="stat-num" id="statAvg">—</div><div class="stat-label">Avg Rating</div></div>
+      <div class="stat-pill"><div class="stat-num" id="statFriends">—</div><div class="stat-label">Friends</div></div>
+      <div class="stat-pill"><div class="stat-num" id="statStreak">—</div><div class="stat-label">Top Streak</div></div>
+    </div>
+    <div class="streak-row" id="streakRow"></div>
+    <div class="card">
+      <div class="list-header">
+        <div class="card-title" style="margin-bottom:0">📋 The Log</div>
+        <div class="sort-tabs">
+          <button class="sort-tab active" onclick="setSort('newest',this)">Newest</button>
+          <button class="sort-tab" onclick="setSort('rating',this)">Top Rated</button>
+          <button class="sort-tab" onclick="setSort('friend',this)">By Friend</button>
+        </div>
+      </div>
+      <div class="tag-filter" id="tagFilter"></div>
+      <div class="tin-list" id="tinList"></div>
+    </div>
+    <div class="card wishlist-card">
+      <div class="card-title">🔖 Want to Try</div>
+      <div class="ghost-list" id="ghostList"></div>
+      <div class="wishlist-form">
+        <div class="wishlist-form-row">
+          <input type="text" id="wishFriend" placeholder="Your name" />
+          <input type="text" id="wishDrink"  placeholder="Drink or cafe" />
+        </div>
+        <input type="text" id="wishArea" placeholder="Neighborhood (optional)" style="margin-bottom:0.5rem" />
+        <button class="btn-wish" onclick="addWish()">+ Add to Want to Try</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── CONSTANTS ──
+const TAGS = [
+  { id:'grassy', label:'Grassy', emoji:'🌿', color:'#4a7c59', bg:'#e8f5ec' },
+  { id:'sweet',  label:'Sweet',  emoji:'🍯', color:'#c9784e', bg:'#faeee8' },
+  { id:'creamy', label:'Creamy', emoji:'🥛', color:'#8b7355', bg:'#f5efe8' },
+  { id:'umami',  label:'Umami',  emoji:'🌊', color:'#3a6b7c', bg:'#e8f2f5' },
+  { id:'bitter', label:'Bitter', emoji:'☕', color:'#5a4030', bg:'#ede8e3' },
+  { id:'floral', label:'Floral', emoji:'🌸', color:'#8b5a7a', bg:'#f5e8f0' },
+];
+const REACT_EMOJIS = ['🤤', '😬', '🫶'];
+const FRIEND_PALETTE = ['#4a7c59','#8b5a7a','#3a6b7c','#c9784e','#6b4a7c','#8b6a20','#3a5a7c','#7c4a5a'];
+
+// ── STATE ──
+let cups      = [];
+let wishlist  = [];
+let myReacts  = new Map(); // cupId -> Set of emojis
+let currentSort  = 'newest';
+let selectedRating = 0, selectedPrice = '', selectedColor = '#4a7c59';
+let selectedTags = new Set(), filterTag = null;
+
+// ── HELPERS ──
+function friendColor(name) {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) % FRIEND_PALETTE.length;
+  return FRIEND_PALETTE[h];
+}
+function initials(name) { return name.slice(0,1).toUpperCase(); }
+function daysSince(ds) { return Math.floor((Date.now() - new Date(ds+'T00:00:00').getTime()) / 86400000); }
+function tagDef(id) { return TAGS.find(t => t.id === id); }
+
+function getWeekKey(ds) {
+  const d = new Date(ds+'T00:00:00'), day = d.getDay(), diff = day===0?-6:1-day;
+  const m = new Date(d); m.setDate(d.getDate()+diff); return m.toISOString().slice(0,10);
+}
+function prevWeekKey(wk) { const d = new Date(wk+'T00:00:00'); d.setDate(d.getDate()-7); return d.toISOString().slice(0,10); }
+function getStreak(friend) {
+  const weeks = new Set(cups.filter(c=>c.friend===friend).map(e=>getWeekKey(e.date)));
+  let wk = getWeekKey(new Date().toISOString().slice(0,10)), s = 0;
+  while (weeks.has(wk)) { s++; wk = prevWeekKey(wk); }
+  return s;
+}
+function getVisitInfo(cup) {
+  if (!cup.cafe) return null;
+  const visits = cups.filter(c=>c.friend===cup.friend&&c.cafe?.toLowerCase()===cup.cafe?.toLowerCase()).sort((a,b)=>a.date.localeCompare(b.date));
+  const idx = visits.findIndex(v=>v.id===cup.id);
+  const diff = idx>0 ? cup.rating - visits[idx-1].rating : null;
+  return { visitNum:idx+1, total:visits.length, trend:diff===null?null:diff>0?'up':diff<0?'down':'same' };
+}
+function getBestValueId() {
+  const c = cups.filter(x=>x.price==='$'||x.price==='$$');
+  return c.length ? c.reduce((a,b)=>b.rating>a.rating||(b.rating===a.rating&&b.date>a.date)?b:a).id : null;
+}
+function getCupOfWeek() {
+  const cut = new Date(); cut.setDate(cut.getDate()-7);
+  const cs = cut.toISOString().slice(0,10);
+  const r = cups.filter(c=>c.date>=cs);
+  return r.length ? r.reduce((a,b)=>b.rating>a.rating||(b.rating===a.rating&&b.date>a.date)?b:a) : null;
+}
+function sorted() {
+  let data = [...cups];
+  if (filterTag) data = data.filter(c=>c.tags?.includes(filterTag));
+  if (currentSort==='rating') return data.sort((a,b)=>b.rating-a.rating||b.date.localeCompare(a.date));
+  if (currentSort==='friend') return data.sort((a,b)=>a.friend.localeCompare(b.friend));
+  return data;
+}
+
+// ── SEASONAL THEME ──
+const THEMES = {
+  spring:{ day:{deep:'#2d4a2e',mid:'#4a7c59',light:'#8ab89a',pale:'#c8dfc9',mist:'#eef5ee',cream:'#faf8f3',warm:'#f5f2eb',header:'#2d4a2e'}, night:{deep:'#1b2e1c',mid:'#345c42',light:'#618f72',pale:'#a0c8a8',mist:'#e0ede2',cream:'#f2f5f0',warm:'#eaefe8',header:'#131f14'} },
+  summer:{ day:{deep:'#3b4a1a',mid:'#6b7c2a',light:'#9aaa5a',pale:'#d0dc99',mist:'#f0f5e0',cream:'#faf9f0',warm:'#f5f2e0',header:'#3b4a1a'}, night:{deep:'#2a3412',mid:'#4a5a20',light:'#788a48',pale:'#b8c880',mist:'#e8ecc8',cream:'#f5f2e0',warm:'#eeeac8',header:'#1e2510'} },
+  autumn:{ day:{deep:'#4a3018',mid:'#8b5a2b',light:'#c4875a',pale:'#e8c4a0',mist:'#faf0e0',cream:'#faf5ee',warm:'#f5ede0',header:'#4a3018'}, night:{deep:'#2d1e10',mid:'#6b3e1e',light:'#a06840',pale:'#d4a880',mist:'#f0e0c8',cream:'#f5ede0',warm:'#ede0c8',header:'#1e1008'} },
+  winter:{ day:{deep:'#2a3545',mid:'#3d5268',light:'#6d8ca8',pale:'#a8c4d8',mist:'#e8f0f5',cream:'#f5f8fa',warm:'#edf2f5',header:'#2a3545'}, night:{deep:'#1a2030',mid:'#2d3f55',light:'#4d6b88',pale:'#8aaac0',mist:'#d8e5ee',cream:'#eef4f8',warm:'#e5eef5',header:'#111825'} },
+};
+const SEASON_LABELS = {
+  spring:{day:'🌸 spring · day',night:'🌸 spring · night'},
+  summer:{day:'☀️ summer · day',night:'🌙 summer · night'},
+  autumn:{day:'🍂 autumn · day',night:'🍂 autumn · night'},
+  winter:{day:'❄️ winter · day',night:'❄️ winter · night'},
+};
+function getSeason(m){ return m>=2&&m<=4?'spring':m>=5&&m<=7?'summer':m>=8&&m<=10?'autumn':'winter'; }
+function applyTheme() {
+  const now=new Date(), isNight=now.getHours()<7||now.getHours()>=19;
+  const season=getSeason(now.getMonth()), mode=isNight?'night':'day', t=THEMES[season][mode];
+  const r=document.documentElement.style;
+  r.setProperty('--deep',t.deep); r.setProperty('--mid',t.mid); r.setProperty('--light',t.light);
+  r.setProperty('--pale',t.pale); r.setProperty('--mist',t.mist); r.setProperty('--cream',t.cream);
+  r.setProperty('--warm',t.warm); r.setProperty('--header-bg',t.header);
+  r.setProperty('--shadow',`rgba(0,0,0,${isNight?0.18:0.1})`);
+  document.getElementById('seasonBadge').textContent = SEASON_LABELS[season][mode];
+}
+applyTheme();
+
+// ── FORM SETUP ──
+TAGS.forEach(tag => {
+  const chip = document.createElement('div');
+  chip.className = 'tag-chip';
+  chip.textContent = `${tag.emoji} ${tag.label}`;
+  chip.style.cssText = `background:${tag.bg};color:${tag.color}`;
+  chip.dataset.id = tag.id;
+  chip.addEventListener('click', () => {
+    selectedTags.has(tag.id) ? (selectedTags.delete(tag.id),chip.classList.remove('selected'))
+                              : (selectedTags.add(tag.id),chip.classList.add('selected'));
+  });
+  document.getElementById('tagRow').appendChild(chip);
+
+  const fc = document.createElement('div');
+  fc.className = 'filter-chip';
+  fc.textContent = `${tag.emoji} ${tag.label}`;
+  fc.style.cssText = `background:${tag.bg};color:${tag.color}`;
+  fc.addEventListener('click', () => {
+    if (filterTag===tag.id) { filterTag=null; fc.classList.remove('active'); }
+    else { filterTag=tag.id; document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active')); fc.classList.add('active'); }
+    render();
+  });
+  document.getElementById('tagFilter').appendChild(fc);
+});
+
+document.querySelectorAll('.star').forEach(s => {
+  s.addEventListener('click', () => { selectedRating=+s.dataset.v; updateStars(selectedRating); });
+  s.addEventListener('mouseover', () => updateStars(+s.dataset.v));
+});
+document.getElementById('starRow').addEventListener('mouseleave', () => updateStars(selectedRating));
+function updateStars(n) { document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('active',i<n)); }
+
+document.querySelectorAll('.price-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.price-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active'); selectedPrice=btn.dataset.v;
+  });
+});
+document.querySelectorAll('.color-dot').forEach(d => {
+  d.addEventListener('click', () => {
+    document.querySelectorAll('.color-dot').forEach(x=>x.classList.remove('selected'));
+    d.classList.add('selected'); selectedColor=d.dataset.color;
+  });
+});
+
+// ── API ──
+async function loadAll() {
+  const [c, w] = await Promise.all([
+    fetch('/api/cups').then(r=>r.json()),
+    fetch('/api/wishlist').then(r=>r.json()),
+  ]);
+  cups     = c;
+  wishlist = w;
+  render();
+}
+
+async function addCup() {
+  const friend = document.getElementById('friendName').value.trim();
+  const name   = document.getElementById('matchaName').value.trim();
+  const cafe   = document.getElementById('matchaCafe').value.trim();
+  const area   = document.getElementById('matchaArea').value.trim();
+  const notes  = document.getElementById('matchaNotes').value.trim();
+  if (!friend)         { showToast('Add your name first 🌿'); return; }
+  if (!name)           { showToast('What drink is this? 🍵'); return; }
+  if (!selectedRating) { showToast('Give it a rating!'); return; }
+  if (!selectedPrice)  { showToast('Pick a price range!'); return; }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  try {
+    await fetch('/api/cups', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ friend, name, cafe:cafe||null, area:area||null, rating:selectedRating, price:selectedPrice, color:selectedColor, tags:[...selectedTags], notes:notes||null })
+    });
+    ['matchaName','matchaCafe','matchaArea','matchaNotes'].forEach(id=>document.getElementById(id).value='');
+    selectedRating=0; selectedPrice=''; selectedTags.clear();
+    updateStars(0);
+    document.querySelectorAll('.price-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('#tagRow .tag-chip').forEach(c=>c.classList.remove('selected'));
+    // SSE will trigger re-render
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function addWish() {
+  const friend = document.getElementById('wishFriend').value.trim();
+  const name   = document.getElementById('wishDrink').value.trim();
+  const area   = document.getElementById('wishArea').value.trim();
+  if (!friend||!name) { showToast('Need a name and a drink! 🔖'); return; }
+  await fetch('/api/wishlist', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ friend, name, area:area||null })
+  });
+  ['wishFriend','wishDrink','wishArea'].forEach(id=>document.getElementById(id).value='');
+}
+
+async function claimWish(wid) {
+  const w = wishlist.find(x=>x.id===wid);
+  if (!w) return;
+  document.getElementById('friendName').value = w.friend;
+  document.getElementById('matchaName').value = w.name;
+  document.getElementById('matchaCafe').value = w.cafe||'';
+  document.getElementById('matchaArea').value = w.area||'';
+  document.querySelector('main').scrollIntoView({behavior:'smooth'});
+  showToast('Form pre-filled — add your rating! ✦');
+  await fetch(`/api/wishlist/${wid}`, {method:'DELETE'});
+}
+
+async function toggleReact(cupId, emoji) {
+  const cup = cups.find(c=>c.id===cupId);
+  if (!cup) return;
+  if (!myReacts.has(cupId)) myReacts.set(cupId, new Set());
+  const mine = myReacts.get(cupId);
+  const delta = mine.has(emoji) ? -1 : 1;
+  mine.has(emoji) ? mine.delete(emoji) : mine.add(emoji);
+  await fetch(`/api/cups/${cupId}/react`, {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({emoji, delta})
+  });
+}
+
+// ── SSE ──
+function connectSSE() {
+  const es = new EventSource('/stream');
+
+  es.addEventListener('cup_added', e => {
+    const cup = JSON.parse(e.data);
+    cups.unshift(cup);
+    showToast(`${cup.friend} logged "${cup.name}" ✦`);
+    render();
+  });
+
+  es.addEventListener('reaction', e => {
+    const {cup_id, reactions} = JSON.parse(e.data);
+    const cup = cups.find(c=>c.id===cup_id);
+    if (cup) { cup.reactions = reactions; render(); }
+  });
+
+  es.addEventListener('wish_added', e => {
+    const wish = JSON.parse(e.data);
+    wishlist.unshift(wish);
+    showToast(`${wish.friend} wants to try "${wish.name}" 🔖`);
+    render();
+  });
+
+  es.addEventListener('wish_claimed', e => {
+    const {id} = JSON.parse(e.data);
+    wishlist = wishlist.filter(w=>w.id!==id);
+    render();
+  });
+
+  es.onerror = () => setTimeout(connectSSE, 3000); // reconnect
+}
+
+// ── RENDER ──
+function render() {
+  const data = sorted(), bestValueId = getBestValueId(), cotw = getCupOfWeek();
+
+  // cup of the week
+  document.getElementById('cotwSection').innerHTML = cotw ? `
+    <div class="cotw">
+      <div class="cotw-label">✦ cup of the week</div>
+      <div class="cotw-name">${cotw.name}</div>
+      <div class="cotw-meta">
+        <span>${'🍵'.repeat(cotw.rating)}</span>
+        ${cotw.cafe?`<span>· ${cotw.cafe}</span>`:''}
+        ${cotw.area?`<span>· 📍 ${cotw.area}</span>`:''}
+        <span>by ${cotw.friend}</span>
+      </div>
+    </div>` : '';
+
+  // stats + streaks
+  const friends = [...new Set(cups.map(c=>c.friend))];
+  const streaks = friends.map(f=>({name:f,streak:getStreak(f)})).sort((a,b)=>b.streak-a.streak);
+  document.getElementById('statTotal').textContent   = cups.length;
+  document.getElementById('statAvg').textContent     = cups.length ? (cups.reduce((s,c)=>s+c.rating,0)/cups.length).toFixed(1)+' 🍵' : '—';
+  document.getElementById('statFriends').textContent = friends.length;
+  document.getElementById('statStreak').textContent  = streaks.length&&streaks[0].streak ? streaks[0].streak+'w' : '—';
+  document.getElementById('streakRow').innerHTML = streaks.map(s=>`
+    <div class="streak-pill">
+      <span>${s.streak>=3?'🔥':'🍃'}</span>
+      <span class="streak-name">${s.name}</span>
+      <span class="streak-count">${s.streak}w</span>
+    </div>`).join('');
+
+  // presence
+  const cutoff = new Date(); cutoff.setDate(cutoff.getDate()-7);
+  const cut = cutoff.toISOString().slice(0,10);
+  const active = [...new Map(cups.filter(c=>c.date>=cut).sort((a,b)=>b.date.localeCompare(a.date)).map(c=>[c.friend,c])).values()];
+  document.getElementById('presenceBubbles').innerHTML = active.map(c => {
+    const d = daysSince(c.date);
+    const label = d===0?'today':d===1?'yesterday':`${d}d ago`;
+    return `<div class="presence-bubble" style="background:${friendColor(c.friend)}">${initials(c.friend)}<div class="ptooltip">${c.friend} · ${label}</div></div>`;
+  }).join('');
+
+  // log
+  const list = document.getElementById('tinList');
+  if (!data.length) { list.innerHTML = '<div class="empty"><div class="big">🍵</div>Nothing here yet.</div>'; }
+  else list.innerHTML = data.map(c => {
+    const stars  = '🍵'.repeat(c.rating)+`<span style="opacity:.18">${'🍵'.repeat(5-c.rating)}</span>`;
+    const isBV   = c.id===bestValueId, isCOTW=cotw&&c.id===cotw.id;
+    const visit  = getVisitInfo(c);
+    const mine   = myReacts.get(c.id)||new Set();
+    let visitHtml = '';
+    if (visit) {
+      if (visit.visitNum===1&&visit.total>1) visitHtml=`<span class="visit-tag first">1st visit</span>`;
+      else if (visit.visitNum>1) { const arrow=visit.trend==='up'?'↑':visit.trend==='down'?'↓':'→'; visitHtml=`<span class="visit-tag ${visit.trend}">visit #${visit.visitNum} ${arrow}</span>`; }
+    }
+    const entryTags=(c.tags||[]).map(tid=>{const t=tagDef(tid);return t?`<span class="entry-tag" style="background:${t.bg};color:${t.color}">${t.emoji} ${t.label}</span>`:''}).join('');
+    const reactsHtml=REACT_EMOJIS.map(e=>`<button class="react-btn${mine.has(e)?' reacted':''}" onclick="toggleReact(${c.id},'${e}')">${e}<span class="react-count">${c.reactions?.[e]||''}</span></button>`).join('');
+    return `
+      <div class="tin-entry">
+        <div class="entry-top">
+          <div class="tin-badge" style="background:${c.color}22;color:${c.color}">🫙</div>
+          <div class="tin-info">
+            <div class="tin-name">${c.name}</div>
+            <div class="tin-meta">
+              <span class="friend-tag">${c.friend}</span>
+              ${c.cafe?`<span>${c.cafe}</span>`:''}
+              ${c.area?`<span class="area-tag">📍 ${c.area}</span>`:''}
+              ${c.price?`<span class="price-tag">${c.price}</span>`:''}
+              ${visitHtml}
+            </div>
+            ${entryTags?`<div class="entry-tags">${entryTags}</div>`:''}
+            ${c.notes?`<div class="notes-preview">"${c.notes}"</div>`:''}
+          </div>
+          <div class="tin-right">
+            <div class="tin-stars">${stars}</div>
+            <div class="tin-date">${c.date}</div>
+            ${isCOTW?`<div class="entry-badge top-pick-badge">✦ week's best</div>`:''}
+            ${isBV?`<div class="entry-badge best-value-badge">★ best value</div>`:''}
+          </div>
+        </div>
+        <div class="reactions-row">${reactsHtml}</div>
+      </div>`;
+  }).join('');
+
+  // wishlist
+  const gl = document.getElementById('ghostList');
+  if (!wishlist.length) gl.innerHTML = '<div class="empty"><div class="big">🔖</div>Nothing queued up yet.</div>';
+  else gl.innerHTML = wishlist.map(w=>`
+    <div class="ghost-entry">
+      <div class="ghost-icon">🔍</div>
+      <div class="ghost-info">
+        <div class="ghost-name">${w.name}</div>
+        <div class="ghost-meta">
+          <span class="ghost-who">${w.friend}</span>
+          ${w.cafe?`<span>${w.cafe}</span>`:''}
+          ${w.area?`<span>📍 ${w.area}</span>`:''}
+        </div>
+      </div>
+      <button class="btn-tried" onclick="claimWish(${w.id})">I tried it! ✓</button>
+    </div>`).join('');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+function setSort(mode, btn) {
+  currentSort=mode;
+  document.querySelectorAll('.sort-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active'); render();
+}
+
+// ── INIT ──
+loadAll();
+connectSSE();
+</script>
+</body>
+</html>

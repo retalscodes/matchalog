@@ -1,0 +1,18 @@
+app = "matchalog"
+primary_region = "lhr"
+
+[build]
+
+[env]
+  DATA_DIR = "/data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[mounts]]
+  source      = "matchalog_data"
+  destination = "/data"
